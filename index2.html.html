@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOTICIAS FUNDACIÓN · Portal TV</title>
+  <style>
+    :root {
+      --neon-blue: #38bdf8;
+      --neon-cyan: #22d3ee;
+      --bg-dark: #050a18;
+      --panel-bg: rgba(10, 20, 45, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #0a1633 0%, #030712 100%);
+      color: #fff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Encabezado compacto */
+    header {
+      width: 100%;
+      max-width: 1900px;
+      margin: 0 auto;
+      padding: 12px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(5, 10, 24, 0.9);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 3px solid var(--neon-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.1;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.8), inset 0 0 12px rgba(56, 189, 248, 0.5);
+      background: rgba(10, 25, 60, 0.9);
+      text-transform: uppercase;
+    }
+
+    .brand-text h1 {
+      font-size: clamp(1.2rem, 2vw, 2rem);
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #fff, var(--neon-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      letter-spacing: 3px;
+      margin-top: 3px;
+    }
+
+    .live-badge {
+      border: 1px solid #ef4444;
+      color: #f87171;
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* Barra superior fina */
+    .ticker-bar {
+      width: 100%;
+      background: rgba(15, 30, 65, 0.8);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 6px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .ticker-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 28s linear infinite;
+      font-size: 0.95rem;
+      color: var(--neon-blue);
+      font-weight: 600;
+      letter-spacing: 2px;
+    }
+
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Contenedor principal */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1900px;
+      margin: 0 auto;
+      padding: 12px 30px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    /* Escenario de la noticia */
+    .news-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(500px, 78vh, 900px);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 45px rgba(34, 211, 238, 0.18);
+      background: #020617;
+      flex: 1;
+    }
+
+    /* Imagen completamente visible */
+    .news-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #020617;
+      display: block;
+      filter: none;
+    }
+
+    /* Franja inferior del 20% sobre la imagen */
+    .prompter-zone {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 20%;
+      overflow: hidden;
+      background: linear-gradient(
+        to top,
+        rgba(2, 6, 23, 0.92) 0%,
+        rgba(2, 6, 23, 0.75) 60%,
+        rgba(2, 6, 23, 0.0) 100%
+      );
+      border-top: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: flex-end;
+
+      /* Máscara de degradado: aparece abajo y desaparece suavemente arriba */
+      -webkit-mask-image: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 1) 55%,
+        rgba(0, 0, 0, 0.4) 80%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      mask-image: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 1) 55%,
+        rgba(0, 0, 0, 0.4) 80%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
+
+    /* Texto animado más rápido, permite saltos de línea */
+    .prompter-track {
+      width: 100%;
+      padding: 0 clamp(18px, 2.5vw, 40px) 8px;
+      animation: teleprompterSubir var(--prompter-duration, 8s) linear infinite;
+    }
+
+    .news-content {
+      font-size: clamp(0.9rem, 1.5vw, 1.35rem);
+      line-height: 1.35;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+      font-weight: 600;
+      white-space: normal; /* Permite que TODO el texto se muestre */
+      word-wrap: break-word;
+    }
+
+    .news-content .title {
+      color: var(--neon-blue);
+      font-weight: 800;
+      margin-right: 10px;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    }
+
+    /* Sube desde abajo hacia arriba */
+    @keyframes teleprompterSubir {
+      0% {
+        transform: translateY(100%);
+      }
+      100% {
+        transform: translateY(-100%);
+      }
+    }
+
+    /* Controles */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--panel-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 12px 24px;
+      box-shadow: 0 0 25px rgba(34, 211, 238, 0.15);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border-radius: 50px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-voice {
+      background: linear-gradient(135deg, #0284c7, #22d3ee);
+      color: #fff;
+      border: none;
+      padding: 12px 26px;
+      font-size: 1.05rem;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.7);
+    }
+
+    .btn-voice:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(34, 211, 238, 1);
+    }
+
+    .btn-voice:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: rgba(15, 30, 65, 0.7);
+      color: var(--neon-blue);
+      border: 1px solid var(--neon-blue);
+      padding: 10px 20px;
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .meta-info {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-align: right;
+      line-height: 1.4;
+    }
+
+    .meta-info strong {
+      color: var(--neon-blue);
+    }
+
+    @media (max-width: 900px) {
+      header { padding: 10px 18px; }
+      main { padding: 12px 16px; }
+      .controls { padding: 12px 16px; flex-direction: column; align-items: flex-start; }
+      .meta-info { text-align: left; }
+      .prompter-zone { height: 22%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-circle">NOTICIAS<br>FUNDACIÓN</div>
+      <div class="brand-text">
+        <h1>NOTICIAS FUNDACIÓN</h1>
+        <p>PORTAL DE INFORMACIÓN · EN VIVO</p>
+      </div>
+    </div>
+    <div class="live-badge">● EN VIVO</div>
+  </header>
+
+  <div class="ticker-bar">
+    <div class="ticker-text">
+      ⚡ NOTICIAS FUNDACIÓN · PORTAL OFICIAL · INFORMACIÓN EN TIEMPO REAL · ACTUALIZADO DESDE FIREBASE ⚡
+    </div>
+  </div>
+
+  <main>
+    <section class="news-stage">
+      <img class="news-bg" id="newsImage" src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1600&q=80" alt="Noticia">
+
+      <!-- Franja del 20% sobre la imagen con desvanecimiento arriba -->
+      <div class="prompter-zone" id="prompterZone">
+        <div class="prompter-track" id="prompterTrack">
+          <div class="news-content" id="newsContent">
+            <span class="title" id="newsTitle">Cargando...</span>
+            <span id="newsText">Obteniendo datos desde Firebase...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="btn-group">
+        <button class="btn-voice" id="btnSpeak" onclick="speakNews()">
+          🔊 LEER NOTICIA EN ESPAÑOL LATINO
+        </button>
+        <button class="btn-secondary" onclick="stopSpeaking()">
+          ⏹ DETENER VOZ
+        </button>
+        <button class="btn-secondary" onclick="loadNews()">
+          🔄 ACTUALIZAR
+        </button>
+      </div>
+      <div class="meta-info" id="metaInfo">
+        Estado: <strong>Cargando...</strong>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = 'https://videos-c8157-default-rtdb.firebaseio.com/NOTICIAS.json';
+
+    const newsImage = document.getElementById('newsImage');
+    const newsTitle = document.getElementById('newsTitle');
+    const newsText = document.getElementById('newsText');
+    const metaInfo = document.getElementById('metaInfo');
+    const btnSpeak = document.getElementById('btnSpeak');
+    const prompterTrack = document.getElementById('prompterTrack');
+
+    let currentNewsData = null;
+
+    async function loadNews() {
+      try {
+        metaInfo.innerHTML = 'Estado: <strong>Actualizando...</strong>';
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error('Error HTTP ' + response.status);
+        const data = await response.json();
+
+        if (!data) {
+          showEmptyState();
+          return;
+        }
+
+        currentNewsData = data;
+
+        newsTitle.textContent = (data.titulo || 'Sin título') + ':';
+        newsText.textContent = data.texto || 'Sin contenido de texto disponible.';
+
+        if (data.imagen && data.imagen.trim() !== '') {
+          newsImage.src = data.imagen;
+        } else {
+          newsImage.src = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1600&q=80';
+        }
+
+        const fechaFormateada = data.fecha
+          ? new Date(data.fecha).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })
+          : 'Desconocida';
+
+        metaInfo.innerHTML = `Estado: <strong>En línea</strong> · Última actualización: ${fechaFormateada}`;
+
+        resetPrompter();
+      } catch (error) {
+        console.error('Error al cargar noticias:', error);
+        metaInfo.innerHTML = 'Estado: <strong style="color:#f87171;">Error de conexión</strong>';
+        newsTitle.textContent = 'Error:';
+        newsText.textContent = 'No se pudo obtener la información desde Firebase.';
+      }
+    }
+
+    function showEmptyState() {
+      newsTitle.textContent = 'SIN NOTICIAS:';
+      newsText.textContent = 'No hay noticias publicadas por el momento.';
+      metaInfo.innerHTML = 'Estado: <strong>Sin datos</strong>';
+    }
+
+    // Velocidad rápida: 8 segundos
+    function resetPrompter() {
+      prompterTrack.style.animation = 'none';
+      void prompterTrack.offsetWidth;
+      prompterTrack.style.animation = '';
+      prompterTrack.style.setProperty('--prompter-duration', '8s');
+    }
+
+    function speakNews() {
+      window.speechSynthesis.cancel();
+      if (!currentNewsData) {
+        alert('Aún no hay datos cargados.');
+        return;
+      }
+
+      const titulo = currentNewsData.titulo || '';
+      const texto = currentNewsData.texto || '';
+      const textoCompleto = `${titulo}. ${texto}`;
+
+      const utterance = new SpeechSynthesisUtterance(textoCompleto);
+      utterance.lang = 'es-419'; // Español Latinoamérica
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+
+      const voces = window.speechSynthesis.getVoices();
+      let vozSeleccionada = voces.find(v => v.lang === 'es-419') ||
+                            voces.find(v => v.lang.startsWith('es-MX')) ||
+                            voces.find(v => v.lang.startsWith('es-CO')) ||
+                            voces.find(v => v.lang.startsWith('es-AR')) ||
+                            voces.find(v => v.lang.startsWith('es-US')) ||
+                            voces.find(v => v.lang.startsWith('es'));
+
+      if (vozSeleccionada) {
+        utterance.voice = vozSeleccionada;
+        console.log('Voz seleccionada:', vozSeleccionada.name, vozSeleccionada.lang);
+      }
+
+      btnSpeak.disabled = true;
+      btnSpeak.textContent = '🔊 LEYENDO...';
+
+      utterance.onend = () => {
+        btnSpeak.disabled = false;
+        btnSpeak.textContent = '🔊 LEER NOTICIA EN ESPAÑOL LATINO';
+      };
+
+      utterance.onerror = (e) => {
+        console.error('Error de síntesis de voz:', e);
+        btnSpeak.disabled = false;
+        btnSpeak.textContent = '🔊 LEER NOTICIA EN ESPAÑOL LATINO';
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeaking() {
+      window.speechSynthesis.cancel();
+      btnSpeak.disabled = false;
+      btnSpeak.textContent = '🔊 LEER NOTICIA EN ESPAÑOL LATINO';
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        console.log('Voces cargadas:', window.speechSynthesis.getVoices().length);
+      };
+    } else {
+      alert('Tu navegador no soporta síntesis de voz. Usa Chrome o Edge.');
+    }
+
+    loadNews();
+  </script>
+</body>
+</html>

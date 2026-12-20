@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noticias Firebase · PUT · Imagen Base64</title>
+  <style>
+    :root {
+      --bg: #05060a;
+      --panel: rgba(15, 18, 30, 0.92);
+      --neon: #00f0ff;
+      --neon2: #ff2bd6;
+      --text: #e8f6ff;
+      --muted: #8fa3b8;
+      --danger: #ff4d6d;
+      --ok: #28ff9c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(0, 240, 255, 0.14), transparent 60%),
+        radial-gradient(1000px 500px at 110% 10%, rgba(255, 43, 214, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1900px;
+      margin: 0 auto;
+      padding: clamp(14px, 2vw, 32px);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: clamp(18px, 3vw, 36px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3.6vw, 3rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--neon), var(--neon2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 28px rgba(0, 240, 255, 0.25);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: clamp(0.8rem, 1.2vw, 1rem);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.4fr);
+      gap: clamp(16px, 2.4vw, 34px);
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 18px;
+      padding: clamp(16px, 2.2vw, 30px);
+      box-shadow:
+        0 0 0 1px rgba(255, 43, 214, 0.06) inset,
+        0 18px 50px rgba(0, 0, 0, 0.55),
+        0 0 42px rgba(0, 240, 255, 0.07);
+      backdrop-filter: blur(8px);
+    }
+
+    .panel h2 {
+      margin: 0 0 18px;
+      font-size: clamp(1rem, 1.6vw, 1.35rem);
+      color: var(--neon);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 14px 16px;
+      font-size: clamp(0.9rem, 1.2vw, 1rem);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
+    }
+
+    .file-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="file"] {
+      flex: 1 1 220px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed rgba(0, 240, 255, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+      background: linear-gradient(90deg, var(--neon), var(--neon2));
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: #041018;
+      font-weight: 800;
+      cursor: pointer;
+      margin-right: 12px;
+    }
+
+    .preview {
+      margin-top: 16px;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.45);
+      min-height: 140px;
+      display: grid;
+      place-items: center;
+    }
+
+    .preview img {
+      display: block;
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+    }
+
+    .preview .empty {
+      color: var(--muted);
+      padding: 26px;
+      font-size: 0.9rem;
+    }
+
+    .meta {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 22px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s, opacity 0.2s;
+      font-family: inherit;
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--neon), var(--neon2));
+      color: #041018;
+      box-shadow: 0 0 26px rgba(0, 240, 255, 0.3);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--neon);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status.show { display: block; }
+    .status.ok {
+      background: rgba(40, 255, 156, 0.1);
+      border: 1px solid rgba(40, 255, 156, 0.5);
+      color: var(--ok);
+    }
+    .status.err {
+      background: rgba(255, 77, 109, 0.1);
+      border: 1px solid rgba(255, 77, 109, 0.5);
+      color: var(--danger);
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: clamp(14px, 1.8vw, 24px);
+    }
+
+    .card {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 43, 214, 0.25);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 22px rgba(255, 43, 214, 0.08);
+    }
+
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--neon);
+      margin: 0;
+    }
+
+    .card-text {
+      font-size: 0.86rem;
+      color: var(--text);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .card-date {
+      margin-top: auto;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid rgba(0, 240, 255, 0.12);
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Noticias · Firebase PUT</h1>
+        <div class="subtitle">Una sola imagen · Base64 · Título · Redacción</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- FORMULARIO -->
+      <section class="panel">
+        <h2>Nueva noticia</h2>
+
+        <label for="titulo">Título</label>
+        <input id="titulo" type="text" placeholder="Escribe el título de la noticia" maxlength="200" />
+
+        <label for="texto">Redacción</label>
+        <textarea id="texto" placeholder="Escribe la redacción de la noticia..." maxlength="5000"></textarea>
+
+        <label for="imagen">Imagen (solo una)</label>
+        <div class="file-box">
+          <input id="imagen" type="file" accept="image/*" />
+        </div>
+
+        <div class="preview" id="preview">
+          <div class="empty">Vista previa de la imagen</div>
+        </div>
+
+        <div class="meta" id="meta"></div>
+
+        <div class="actions">
+          <button class="btn-primary" id="enviar" type="button">Guardar con PUT</button>
+          <button class="btn-ghost" id="limpiar" type="button">Limpiar</button>
+        </div>
+
+        <div class="status" id="status"></div>
+      </section>
+
+      <!-- LISTADO -->
+      <section class="panel">
+        <h2>Noticia actual</h2>
+        <div id="newsGrid" class="news-grid"></div>
+        <div id="emptyNews" class="empty-state">Cargando noticia...</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_URL = "https://videos-c8157-default-rtdb.firebaseio.com/NOTICIAS.json";
+
+    const $ = (id) => document.getElementById(id);
+
+    const fileInput = $("imagen");
+    const preview = $("preview");
+    const meta = $("meta");
+    const tituloInput = $("titulo");
+    const textoInput = $("texto");
+    const statusBox = $("status");
+    const btnEnviar = $("enviar");
+    const btnLimpiar = $("limpiar");
+    const newsGrid = $("newsGrid");
+    const emptyNews = $("emptyNews");
+
+    let imagenBase64 = "";
+    let imagenNombre = "";
+    let imagenTipo = "";
+
+    function mostrarStatus(msg, tipo) {
+      statusBox.textContent = msg;
+      statusBox.className = "status show " + tipo;
+    }
+
+    function ocultarStatus() {
+      statusBox.className = "status";
+      statusBox.textContent = "";
+    }
+
+    // Convertir archivo a Base64 (solo una imagen)
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        imagenBase64 = "";
+        imagenNombre = "";
+        imagenTipo = "";
+        preview.innerHTML = '<div class="empty">Vista previa de la imagen</div>';
+        meta.textContent = "";
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        mostrarStatus("El archivo seleccionado no es una imagen válida.", "err");
+        fileInput.value = "";
+        return;
+      }
+
+      ocultarStatus();
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        imagenBase64 = reader.result;
+        imagenNombre = file.name;
+        imagenTipo = file.type;
+
+        preview.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = imagenBase64;
+        img.alt = file.name;
+        preview.appendChild(img);
+
+        const kb = (imagenBase64.length * 0.75 / 1024).toFixed(1);
+        meta.textContent = `Archivo: ${imagenNombre} · Tipo: ${imagenTipo} · Base64 aprox: ${kb} KB`;
+      };
+
+      reader.onerror = () => {
+        mostrarStatus("No se pudo leer la imagen.", "err");
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    // Guardar con PUT (sobrescribe el nodo NOTICIAS)
+    btnEnviar.addEventListener("click", async () => {
+      const titulo = tituloInput.value.trim();
+      const texto = textoInput.value.trim();
+
+      if (!titulo) {
+        mostrarStatus("Debes escribir un título.", "err");
+        tituloInput.focus();
+        return;
+      }
+
+      if (!texto) {
+        mostrarStatus("Debes escribir la redacción.", "err");
+        textoInput.focus();
+        return;
+      }
+
+      if (!imagenBase64) {
+        mostrarStatus("Debes seleccionar una imagen.", "err");
+        return;
+      }
+
+      const payload = {
+        titulo,
+        texto,
+        imagen: imagenBase64,
+        imagenNombre: imagenNombre,
+        imagenTipo: imagenTipo,
+        fecha: new Date().toISOString()
+      };
+
+      btnEnviar.disabled = true;
+      mostrarStatus("Guardando en Firebase con PUT...", "ok");
+
+      try {
+        const res = await fetch(FIREBASE_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+
+        mostrarStatus("✅ Noticia guardada con PUT en Firebase.", "ok");
+        limpiarFormulario(false);
+        cargarNoticia();
+      } catch (err) {
+        console.error(err);
+        mostrarStatus("❌ Error al guardar: " + err.message, "err");
+      } finally {
+        btnEnviar.disabled = false;
+      }
+    });
+
+    // Limpiar formulario
+    function limpiarFormulario(ocultar = true) {
+      tituloInput.value = "";
+      textoInput.value = "";
+      fileInput.value = "";
+      imagenBase64 = "";
+      imagenNombre = "";
+      imagenTipo = "";
+      preview.innerHTML = '<div class="empty">Vista previa de la imagen</div>';
+      meta.textContent = "";
+      if (ocultar) ocultarStatus();
+    }
+
+    btnLimpiar.addEventListener("click", () => limpiarFormulario(true));
+
+    // Cargar la noticia actual (nodo único)
+    async function cargarNoticia() {
+      emptyNews.style.display = "block";
+      emptyNews.textContent = "Cargando noticia...";
+      newsGrid.innerHTML = "";
+
+      try {
+        const res = await fetch(FIREBASE_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        const data = await res.json();
+        renderNoticia(data);
+      } catch (err) {
+        console.error(err);
+        emptyNews.style.display = "block";
+        emptyNews.textContent = "No se pudo cargar la noticia: " + err.message;
+      }
+    }
+
+    function renderNoticia(item) {
+      newsGrid.innerHTML = "";
+
+      if (!item || typeof item !== "object") {
+        emptyNews.style.display = "block";
+        emptyNews.textContent = "No hay noticia publicada.";
+        return;
+      }
+
+      emptyNews.style.display = "none";
+
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const img = document.createElement("img");
+      img.src = item.imagen || "";
+      img.alt = item.titulo || "Imagen";
+      img.loading = "lazy";
+      card.appendChild(img);
+
+      const body = document.createElement("div");
+      body.className = "card-body";
+
+      const title = document.createElement("h3");
+      title.className = "card-title";
+      title.textContent = item.titulo || "(Sin título)";
+      body.appendChild(title);
+
+      const text = document.createElement("p");
+      text.className = "card-text";
+      text.textContent = item.texto || "";
+      body.appendChild(text);
+
+      const date = document.createElement("div");
+      date.className = "card-date";
+      const f = item.fecha ? new Date(item.fecha) : null;
+      date.textContent = f && !isNaN(f) ? f.toLocaleString("es-ES") : "Sin fecha";
+      body.appendChild(date);
+
+      card.appendChild(body);
+      newsGrid.appendChild(card);
+    }
+
+    // Inicial
+    cargarNoticia();
+  </script>
+</body>
+</html>
